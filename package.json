@@ -11,6 +11,7 @@
     "db:migrate": "pnpm --filter @auctionhub/database migrate",
     "db:studio": "pnpm --filter @auctionhub/database studio",
     "db:generate": "pnpm --filter @auctionhub/database generate",
+    "db:seed": "pnpm --filter @auctionhub/database seed",
     "test": "pnpm --filter @auctionhub/backend test"
   },
   "engines": {
