@@ -116,10 +116,10 @@ describe('setErrorHandler', () => {
 
   afterAll(() => app.close())
 
-  it('formats AppError as { error, message } with the correct status code', async () => {
+  it('formats AppError as { error, message, requestId } with the correct status code', async () => {
     const res = await app.inject({ method: 'GET', url: '/test/app-error' })
     expect(res.statusCode).toBe(422)
-    expect(JSON.parse(res.body)).toEqual({ error: 'SOME_ERROR', message: 'Something went wrong' })
+    expect(JSON.parse(res.body)).toMatchObject({ error: 'SOME_ERROR', message: 'Something went wrong', requestId: expect.any(String) })
   })
 
   it('returns 400 VALIDATION_ERROR with field-level errors for Fastify schema failures', async () => {
@@ -152,6 +152,6 @@ describe('setErrorHandler', () => {
   it('returns 500 INTERNAL_ERROR for unknown errors', async () => {
     const res = await app.inject({ method: 'GET', url: '/test/unknown-error' })
     expect(res.statusCode).toBe(500)
-    expect(JSON.parse(res.body)).toEqual({ error: 'INTERNAL_ERROR', message: 'An unexpected error occurred' })
+    expect(JSON.parse(res.body)).toMatchObject({ error: 'INTERNAL_ERROR', message: 'An unexpected error occurred', requestId: expect.any(String) })
   })
 })

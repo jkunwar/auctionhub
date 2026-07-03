@@ -24,7 +24,8 @@ const authPlugin: FastifyPluginAsync = fp(async (fastify) => {
     try {
       request.user = verifyAccessToken(token, fastify.config.JWT_SECRET)
     } catch {
-      return reply.status(401).send({ error: 'UNAUTHORIZED', message: 'Invalid or expired access token' })
+      fastify.log.warn({ requestId: request.id, ip: request.ip, url: request.url }, 'Invalid or expired access token')
+      return reply.status(401).send({ error: 'UNAUTHORIZED', message: 'Invalid or expired access token', requestId: request.id })
     }
   })
 })

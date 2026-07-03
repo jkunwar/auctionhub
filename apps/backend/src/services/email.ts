@@ -28,11 +28,8 @@ export async function sendVerificationEmail(opts: {
   apiKey: string
   from: string
 }) {
-  let sendTo = opts.to
-
-  if (process.env.NODE_ENV === 'development') {
-    sendTo = 'jagdish21.3c@gmail.com'
-  }
+  const devOverride = process.env.NODE_ENV === 'development' ? process.env.RESEND_DEVELOPER_EMAIL : undefined
+  const sendTo = devOverride ?? opts.to
   await send({
     to: sendTo,
     subject: 'Verify your AuctionHub Nepal account',
@@ -53,11 +50,8 @@ export async function sendPasswordResetEmail(opts: {
   apiKey: string
   from: string
 }) {
-  let sendTo = opts.to
-
-  if (process.env.NODE_ENV === 'development') {
-    sendTo = 'jagdish21.3c@gmail.com'
-  }
+  const devOverride = process.env.NODE_ENV === 'development' ? process.env.RESEND_DEVELOPER_EMAIL : undefined
+  const sendTo = devOverride ?? opts.to
   await send({
     to: sendTo,
     subject: 'Reset your AuctionHub Nepal password',

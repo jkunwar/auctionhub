@@ -1,7 +1,8 @@
-import type {Metadata} from 'next'
+import type { Metadata } from 'next'
 import './globals.css'
 
 import Navbar from '@/components/Navbar'
+import { AuthInitializer } from '@/components/AuthInitializer'
 
 export const metadata: Metadata = {
   title: {
@@ -13,10 +14,11 @@ export const metadata: Metadata = {
   keywords: ['auction', 'Nepal', 'online-auction', 'buy', 'sell', 'bid']
 }
 
-export default function RootLayout({children}: {children: React.ReactNode}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <body>
+        <AuthInitializer />
         <Navbar />
 
         <main className="min-h-screen">{children}</main>

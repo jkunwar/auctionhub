@@ -84,9 +84,14 @@ export async function buildApp() {
   }
 
   // Centralised error handler
-  fastify.setErrorHandler((error: FastifyError, _request, reply) => {
+  fastify.setErrorHandler((error: FastifyError, request, reply) => {
+    const requestId = request.id
+
     if (error instanceof AppError) {
-      const body: Record<string, unknown> = { error: error.code, message: error.message }
+      if (error.statusCode === 401 || error.statusCode === 403) {
+        fastify.log.warn({ requestId, ip: request.ip, url: request.url, code: error.code }, 'Auth failure')
+      }
+      const body: Record<string, unknown> = { error: error.code, message: error.message, requestId }
       if (error.fields) body.fields = error.fields
       return reply.status(error.statusCode).send(body)
     }
@@ -98,34 +103,34 @@ export async function buildApp() {
         const field = issue.instancePath ? issue.instancePath.slice(1) : 'root'
         if (!fields[field]) fields[field] = issue.message ?? 'Invalid value'
       }
-      return reply.status(400).send({ error: 'VALIDATION_ERROR', message: 'Validation failed', fields })
+      return reply.status(400).send({ error: 'VALIDATION_ERROR', message: 'Validation failed', fields, requestId })
     }
 
     // Prisma known errors
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
       if (error.code === 'P2002') {
-        return reply.status(409).send({ error: 'CONFLICT', message: 'A record with this value already exists' })
+        return reply.status(409).send({ error: 'CONFLICT', message: 'A record with this value already exists', requestId })
       }
       if (error.code === 'P2025') {
-        return reply.status(404).send({ error: 'NOT_FOUND', message: 'Record not found' })
+        return reply.status(404).send({ error: 'NOT_FOUND', message: 'Record not found', requestId })
       }
-      fastify.log.error(error)
-      return reply.status(400).send({ error: 'DATABASE_ERROR', message: 'Invalid database operation' })
+      fastify.log.error({ requestId, error })
+      return reply.status(400).send({ error: 'DATABASE_ERROR', message: 'Invalid database operation', requestId })
     }
 
     // Prisma connection / initialisation failures
     if (error instanceof Prisma.PrismaClientInitializationError) {
-      fastify.log.error(error)
-      return reply.status(503).send({ error: 'SERVICE_UNAVAILABLE', message: 'Database connection failed' })
+      fastify.log.error({ requestId, error })
+      return reply.status(503).send({ error: 'SERVICE_UNAVAILABLE', message: 'Database connection failed', requestId })
     }
 
     // Fastify built-in errors (rate-limit 429, etc.) — preserve their status code
     if (error.statusCode) {
-      return reply.status(error.statusCode).send({ error: error.name, message: error.message })
+      return reply.status(error.statusCode).send({ error: error.name, message: error.message, requestId })
     }
 
-    fastify.log.error(error)
-    return reply.status(500).send({ error: 'INTERNAL_ERROR', message: 'An unexpected error occurred' })
+    fastify.log.error({ requestId, error })
+    return reply.status(500).send({ error: 'INTERNAL_ERROR', message: 'An unexpected error occurred', requestId })
   })
 
   // Data plugins
