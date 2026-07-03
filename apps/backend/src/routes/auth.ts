@@ -207,7 +207,7 @@ const authRoutes: FastifyPluginAsyncZod = async (fastify) => {
       },
     },
   }, async (request, reply) => {
-    const token = (request.cookies as Record<string, string>)[REFRESH_COOKIE]
+    const token = request.cookies[REFRESH_COOKIE]
 
     if (!token) {
       throw new UnauthorizedError('UNAUTHORIZED', 'No refresh token')
@@ -242,14 +242,12 @@ const authRoutes: FastifyPluginAsyncZod = async (fastify) => {
 
   // POST /auth/logout
   fastify.post('/logout', {
-    preHandler: [fastify.authenticate],
+    config: { rateLimit: { max: 20, timeWindow: '1 minute' } },
     schema: {
       tags: ['Auth'],
       summary: 'Log out — clears the refresh token cookie',
-      security: [{ bearerAuth: [] }],
       response: {
         200: SuccessMessageSchema,
-        401: ErrorResponseSchema,
       },
     },
   }, async (_request, reply) => {

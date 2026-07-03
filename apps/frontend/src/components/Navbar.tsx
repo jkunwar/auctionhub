@@ -1,24 +1,32 @@
 'use client'
 
 import Link from 'next/link'
-import {usePathname} from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
+import { useAuthStore } from '@/store/auth'
+import { api } from '@/lib/api'
 
 const links = [
-  {
-    name: 'Browse Auctions',
-    href: '/listings'
-  },
-  {
-    name: 'How it works',
-    href: '/how-it-works'
-  }
+  { name: 'Browse Auctions', href: '/listings' },
+  { name: 'How it works', href: '/how-it-works' },
 ]
 
 export default function Navbar() {
   const pathname = usePathname()
+  const router = useRouter()
+  const user = useAuthStore((s) => s.user)
+  const clearAuth = useAuthStore((s) => s.clearAuth)
 
   const isActive = (path: string) =>
     pathname === path ? 'text-red-600 font-medium' : 'text-gray-600 hover:text-gray-900'
+
+  async function handleSignOut() {
+    try {
+      await api.post('auth/logout', {})
+    } finally {
+      clearAuth()
+      router.push('/')
+    }
+  }
 
   return (
     <nav className="bg-white border-b border-gray-200 sticky top-0 z-50">
@@ -31,7 +39,7 @@ export default function Navbar() {
           </Link>
 
           <div className="hidden md:flex items-center gap-8">
-            {links.map(link => (
+            {links.map((link) => (
               <Link key={link.href} href={link.href} className={`text-sm ${isActive(link.href)}`}>
                 {link.name}
               </Link>
@@ -39,12 +47,25 @@ export default function Navbar() {
           </div>
 
           <div className="flex items-center gap-3">
-            <Link href="/login" className="text-sm text-gray-600 hover:text-gray-900">
-              Sign In
-            </Link>
-            <Link href="/register" className="btn-primary text-sm">
-              Register
-            </Link>
+            {user ? (
+              <>
+                <span className="text-sm text-gray-600 hidden sm:block truncate max-w-40">
+                  {user.email}
+                </span>
+                <button onClick={handleSignOut} className="btn-secondary text-sm">
+                  Sign out
+                </button>
+              </>
+            ) : (
+              <>
+                <Link href="/login" className="text-sm text-gray-600 hover:text-gray-900">
+                  Sign in
+                </Link>
+                <Link href="/register" className="btn-primary text-sm">
+                  Register
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </div>

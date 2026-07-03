@@ -1,12 +1,20 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
-import {api} from '@/lib/api'
 
-async function getApiStatus() {
+export const metadata: Metadata = {
+  title: 'Nepal\'s Online Auction Marketplace',
+  description:
+    'Bid on verified items at AuctionHub Nepal. Timed auctions, fair prices, in-store pickup.',
+}
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001'
+
+async function getApiStatus(): Promise<{ status: string; database: string } | null> {
   try {
-    const data = await api.get<{status: string; database: string}>('health')
-
-    return data
-  } catch (error) {
+    const res = await fetch(`${API_URL}/health`, { cache: 'no-store' })
+    if (!res.ok) return null
+    return res.json() as Promise<{ status: string; database: string }>
+  } catch {
     return null
   }
 }
@@ -21,7 +29,7 @@ export default async function HomePage() {
           Nepal&apos;s Online Auction Marketplace
         </h1>
         <p className="text-xl text-gray-500 mb-8 max-w-2xl mx-auto">
-          Bid on verified items. With the auction. Pick up and pay at our store. Fair prices,
+          Bid on verified items. Win the auction. Pick up and pay at our store. Fair prices,
           transparent bidding.
         </p>
         <div className="flex gap-4 justify-center">
@@ -40,21 +48,21 @@ export default async function HomePage() {
             step: '01',
             title: 'Browse & Bid',
             description:
-              'Browse verified items and place your bid. Our proxy bidding system bids automatically up to your maximum.'
+              'Browse verified items and place your bid. Our proxy bidding system bids automatically up to your maximum.',
           },
           {
             step: '02',
             title: 'Win the Auction',
             description:
-              "If you're the highest bidder when the auction closes, you win. We'll notify you immediately."
+              "If you're the highest bidder when the auction closes, you win. We'll notify you immediately.",
           },
           {
             step: '03',
             title: 'Pick Up & Pay',
             description:
-              'Schedule a pickup time at our store. Pay in cash when you collect your item. Simple and safe.'
-          }
-        ].map(({step, title, description}) => (
+              'Schedule a pickup time at our store. Pay in cash when you collect your item. Simple and safe.',
+          },
+        ].map(({ step, title, description }) => (
           <div key={step} className="card">
             <div className="text-4xl font-bold text-red-100 mb-3">{step}</div>
             <h3 className="text-lg font-semibold mb-2">{title}</h3>
@@ -63,7 +71,6 @@ export default async function HomePage() {
         ))}
       </div>
 
-      {/* System status — only visible in development */}
       {process.env.NODE_ENV === 'development' && (
         <div className="card border-dashed border-gray-300 bg-gray-50">
           <h3 className="text-sm font-medium text-gray-700 mb-2">System status (dev only)</h3>
